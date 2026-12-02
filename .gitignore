@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+
+# secrets — only the *.example files are committed
+.env
+.env.local
+.env.*.local
+.env.test
+!.env.test.example
+
+# Supabase local runtime files
+supabase/.branches
+supabase/.temp

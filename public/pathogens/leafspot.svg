@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Leaf spot on strawberry leaf">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ede9fe"/><stop offset="1" stop-color="#ddd6fe"/></linearGradient>
+  <radialGradient id="berry" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></radialGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+</defs>
+<rect width="400" height="300" fill="url(#bg)"/>
+<g transform="translate(200 150) rotate(0) scale(1.8)">
+  <path d="M0 -70 C45 -60 55 -10 0 70 C-55 -10 -45 -60 0 -70Z" fill="url(#leaf)" stroke="#14532d" stroke-width="2"/>
+  <path d="M0 -62 L0 66 M0 -30 L-26 -42 M0 -30 L26 -42 M0 5 L-32 -10 M0 5 L32 -10 M0 38 L-24 26 M0 38 L24 26" stroke="#166534" stroke-width="2" fill="none" opacity="0.7"/>
+</g> <circle cx="150" cy="120" r="11" fill="#9d174d" opacity="0.9"/><circle cx="150" cy="120" r="5" fill="#e5e7eb"/><circle cx="215" cy="105" r="14" fill="#9d174d" opacity="0.9"/><circle cx="215" cy="105" r="7" fill="#e5e7eb"/><circle cx="250" cy="160" r="17" fill="#9d174d" opacity="0.9"/><circle cx="250" cy="160" r="9" fill="#e5e7eb"/><circle cx="170" cy="190" r="11" fill="#9d174d" opacity="0.9"/><circle cx="170" cy="190" r="5" fill="#e5e7eb"/><circle cx="225" cy="215" r="14" fill="#9d174d" opacity="0.9"/><circle cx="225" cy="215" r="7" fill="#e5e7eb"/><circle cx="190" cy="150" r="17" fill="#9d174d" opacity="0.9"/><circle cx="190" cy="150" r="9" fill="#e5e7eb"/><circle cx="130" cy="165" r="11" fill="#9d174d" opacity="0.9"/><circle cx="130" cy="165" r="5" fill="#e5e7eb"/><circle cx="260" cy="110" r="14" fill="#9d174d" opacity="0.9"/><circle cx="260" cy="110" r="7" fill="#e5e7eb"/>
+</svg>

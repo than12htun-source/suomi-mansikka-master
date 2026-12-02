@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Blossom weevil and severed flower bud">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fce7f3"/><stop offset="1" stop-color="#fbcfe8"/></linearGradient>
+  <radialGradient id="berry" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></radialGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+</defs>
+<rect width="400" height="300" fill="url(#bg)"/>
+
+  <path d="M80 0 L80 120" stroke="#4d7c0f" stroke-width="6"/>
+  <path d="M80 120 L88 150" stroke="#4d7c0f" stroke-width="2"/>
+  <ellipse cx="92" cy="185" rx="26" ry="32" fill="#f9a8d4" stroke="#9d174d" stroke-width="2" transform="rotate(8 92 185)"/>
+  <ellipse cx="92" cy="195" rx="14" ry="12" fill="#fde68a" opacity="0.6"/>
+  <path d="M30 260 L160 252" stroke="#4d7c0f" stroke-width="6"/>
+  <path d="M250 0 L250 70" stroke="#4d7c0f" stroke-width="6"/>
+  <g transform="translate(290 190) rotate(-15)">
+    <ellipse rx="38" ry="24" fill="#292524" stroke="#0c0a09" stroke-width="2"/>
+    <ellipse cx="-34" rx="14" ry="11" fill="#44403c"/>
+    <path d="M-46 0 C-70 -10 -85 -8 -98 6" stroke="#292524" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="-36" cy="-4" r="2.5" fill="#fafaf9"/>
+    <path d="M-18 20 L-24 38 M-18 -20 L-24 -38" stroke="#292524" stroke-width="3"/><path d="M0 20 L-6 38 M0 -20 L-6 -38" stroke="#292524" stroke-width="3"/><path d="M18 20 L12 38 M18 -20 L12 -38" stroke="#292524" stroke-width="3"/>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Crown rot: wilted plant and browned crown">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#fde68a"/></linearGradient>
+  <radialGradient id="berry" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></radialGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+</defs>
+<rect width="400" height="300" fill="url(#bg)"/>
+
+  <rect y="215" width="400" height="85" fill="#78350f"/>
+  <g stroke="#14532d" stroke-width="2" fill="#65a30d">
+    <path d="M110 215 C70 190 50 190 40 210 C70 225 100 225 110 215Z" transform="rotate(-10 110 215)"/>
+    <path d="M110 215 C90 170 60 150 40 160 C50 190 80 205 110 215Z"/>
+    <path d="M110 215 C120 170 150 150 170 165 C160 190 135 205 110 215Z"/>
+  </g>
+  <path d="M110 215 C140 225 170 235 190 215" stroke="#65a30d" stroke-width="3" fill="none"/>
+  <ellipse cx="290" cy="150" rx="70" ry="75" fill="#fef3c7" stroke="#78350f" stroke-width="3"/>
+  <path d="M250 110 C300 100 340 130 320 190 C300 215 270 205 255 180 C240 155 245 130 250 110Z" fill="#9a3412" opacity="0.85"/>
+  <path d="M270 130 C300 125 315 150 305 180" stroke="#7c2d12" stroke-width="3" fill="none"/>
+  <text x="290" y="250" font-size="14" text-anchor="middle" fill="#fef3c7" font-family="sans-serif">crown cross-section</text>
+</svg>
