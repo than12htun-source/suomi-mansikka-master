@@ -26,24 +26,11 @@ create policy "anyone can read cultivars"
 -- until an authenticated grower editing flow is added.
 
 insert into public.cultivars (id, name) values
-  ('lumotar', 'Lumotar'),
-  ('maiju', 'Maiju'),
-  ('marketta', 'Marketta'),
-  ('lumi', 'Lumi'),
-  ('polka', 'Polka'),
-  ('rumba', 'Rumba'),
-  ('sonata', 'Sonata'),
-  ('malwina', 'Malwina'),
-  ('korona', 'Korona'),
-  ('allegro', 'Allegro'),
-  ('honeoye', 'Honeoye'),
-  ('salsa', 'Salsa'),
-  ('florence', 'Florence'),
-  ('bounty', 'Bounty'),
-  ('senga_sengana', 'Senga Sengana'),
-  ('viktorija', 'Viktorija'),
-  ('opera', 'Opera'),
-  ('claire', 'Claire'),
-  ('janny', 'Janny'),
-  ('frida', 'Frida')
+  ('lumotar', 'Lumotar'), ('maiju', 'Maiju'), ('marketta', 'Marketta'),
+  ('lumi', 'Lumi'), ('polka', 'Polka'), ('rumba', 'Rumba'),
+  ('sonata', 'Sonata'), ('malwina', 'Malwina'), ('korona', 'Korona'),
+  ('allegro', 'Allegro'), ('honeoye', 'Honeoye'), ('salsa', 'Salsa'),
+  ('florence', 'Florence'), ('bounty', 'Bounty'),
+  ('senga_sengana', 'Senga Sengana'), ('viktorija', 'Viktorija'),
+  ('opera', 'Opera'), ('claire', 'Claire'), ('janny', 'Janny'), ('frida', 'Frida')
 on conflict (id) do nothing;

@@ -1,9 +1,11 @@
 'use client';
 
-import { CheckCircle2, MapPin } from 'lucide-react';
+import Link from 'next/link';
+import { MapPin } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useLang } from '../providers/LanguageProvider';
-import { CULTIVARS, ZONES_EXPLANATION } from '@/lib/data';
-import { CULTIVAR_HISTORY, CULTIVAR_PHOTO } from '@/lib/data/cultivars';
+import { ZONES_EXPLANATION } from '@/lib/data';
+import { getCultivarPhoto } from '@/lib/data/cultivars';
 
 const T = {
   zonesTitle: { fi: 'Suomen viralliset kasvuvy\u00f6hykkeet (I\u2013VIII)', en: 'Official Finnish Growing Zones (I\u2013VIII)' },
@@ -41,6 +43,18 @@ const GROWING_ZONE_SOURCE = 'https://www.ilmatieteenlaitos.fi/kasvuvyohykkeet';
 // Data: lib/data/zones.js and lib/data/cultivars.js
 export default function CultivarsContent() {
   const { tr } = useLang();
+  const [cultivars, setCultivars] = useState([]);
+  const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/cultivars')
+      .then((response) => {
+        if (!response.ok) throw new Error('Unable to load varieties');
+        return response.json();
+      })
+      .then(setCultivars)
+      .catch(() => setLoadError(true));
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -85,31 +99,15 @@ export default function CultivarsContent() {
           </div>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {CULTIVARS.map((c) => (
-            <div key={c.id} className="bg-emerald-50/70 rounded-xl p-4 border border-emerald-200 flex flex-col justify-between shadow-xs">
-              <div>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.id === 'rumba' ? '/cultivars/rumba.jpeg' : CULTIVAR_PHOTO} alt={`${c.name} strawberry fruit${c.id === 'rumba' ? '' : ' (representative photo)'}`} loading="lazy" className="w-full h-36 object-cover rounded-lg mb-3" />
-                {c.id !== 'rumba' && <p className="text-[10px] text-slate-500 mb-3">{tr({ en: 'Representative strawberry photo; this image is not verified as this specific cultivar.', fi: 'Kuvituskuva mansikasta; kuvaa ei ole varmennettu juuri t\u00e4ksi lajikkeeksi.' })}</p>}
-                <div className="flex justify-between items-start mb-2">
-                  <h3 className="font-bold text-base text-slate-900">{c.name}</h3>
-                  <span className="bg-emerald-200/80 text-emerald-900 border border-emerald-300 text-[10px] font-mono px-2 py-0.5 rounded font-bold">
-                    {c.origin}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1.5 text-xs text-slate-700 mb-3">
-                  <span className="bg-white px-2 py-0.5 rounded border border-emerald-200 font-medium">{tr(c.season)}</span>
-                  <span className="bg-white px-2 py-0.5 rounded border border-emerald-200 text-emerald-800 font-bold">{c.hardiness}</span>
-                </div>
-                <p className="text-xs text-slate-700 leading-relaxed mb-3">{tr(c.desc)}</p>
-                <h4 className="text-xs font-bold text-emerald-900 mb-1">{tr({ en: 'Variety history', fi: 'Lajikkeen historia' })}</h4>
-                <p className="text-xs text-slate-700 leading-relaxed mb-3">{tr(CULTIVAR_HISTORY[c.id])}</p>
-              </div>
-              {c.standard && (
-                <span className="text-xs font-bold text-emerald-700 flex items-center gap-1 mt-auto pt-3 border-t border-emerald-200/80">
-                  <CheckCircle2 size={14} /> {tr(T.featured)}
-                </span>
-              )}
+          {loadError && <p className="text-sm text-red-700" role="alert">{tr({ en: 'Could not load varieties. Check the Supabase connection and try again.', fi: 'Lajikkeita ei voitu ladata. Tarkista Supabase-yhteys ja yritä uudelleen.' })}</p>}
+          {!loadError && cultivars.length === 0 && <p className="text-sm text-slate-600">{tr({ en: 'Loading varieties…', fi: 'Ladataan lajikkeita…' })}</p>}
+          {cultivars.map((c) => (
+            <div key={c.id} className="bg-emerald-50/70 rounded-xl p-3 border border-emerald-200 shadow-xs">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={getCultivarPhoto(c)} alt={`${c.name} strawberry`} loading="lazy" className="w-full h-36 object-cover rounded-lg mb-3" />
+              <Link href={`/cultivars/${c.id}`} className="block w-full text-left font-bold text-base text-emerald-950 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 rounded px-1 py-1">
+                {c.name}
+              </Link>
             </div>
           ))}
         </div>
