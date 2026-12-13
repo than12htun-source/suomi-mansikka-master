@@ -1,6 +1,8 @@
 node_modules
 .next
 out
+playwright-report/
+test-results/
 
 # secrets — only the *.example files are committed
 .env
@@ -8,6 +10,7 @@ out
 .env.*.local
 .env.test
 !.env.test.example
+!.env.local.example
 
 # Supabase local runtime files
 supabase/.branches

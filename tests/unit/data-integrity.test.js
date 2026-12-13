@@ -9,9 +9,9 @@ const hasText = (v) => typeof v === 'string' && v.trim().length > 0;
 const hasBothLanguages = (o) => hasText(o?.fi) && hasText(o?.en);
 
 describe('cultivar data', () => {
-  it('contains exactly 20 varieties with unique ids', () => {
-    expect(CULTIVARS).toHaveLength(20);
-    expect(new Set(CULTIVARS.map((c) => c.id)).size).toBe(20);
+  it('contains exactly 14 varieties with unique ids', () => {
+    expect(CULTIVARS).toHaveLength(14);
+    expect(new Set(CULTIVARS.map((c) => c.id)).size).toBe(14);
   });
 
   it.each(CULTIVARS.map((c) => [c.name, c]))('%s is complete and well-formed', (_name, c) => {
@@ -66,10 +66,10 @@ describe('calendar, zones, links and sections', () => {
     for (const l of LINKS) expect(l.href).toMatch(/^https:\/\//);
   });
 
-  it('has 5 sections with unique ids/paths and FI+EN titles', () => {
-    expect(SECTIONS).toHaveLength(5);
-    expect(new Set(SECTIONS.map((s) => s.id)).size).toBe(5);
-    expect(new Set(SECTIONS.map((s) => s.href)).size).toBe(5);
+  it('has 6 sections with unique ids/paths and FI+EN titles', () => {
+    expect(SECTIONS).toHaveLength(6);
+    expect(new Set(SECTIONS.map((s) => s.id)).size).toBe(6);
+    expect(new Set(SECTIONS.map((s) => s.href)).size).toBe(6);
     for (const s of SECTIONS) {
       expect(s.href).toBe(`/${s.id}`);
       expect(hasBothLanguages(s.title)).toBe(true);
