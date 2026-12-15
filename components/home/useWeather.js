@@ -4,13 +4,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { STORAGE_KEYS } from '@/lib/config';
 import { DEFAULT_LOCATION_ID, getPresetLocation } from '@/lib/weather/locations';
 import { fetchForecast } from '@/lib/weather/openMeteo';
+import { fetchPlaceName } from '@/lib/weather/reverseGeocode';
 
 // State and data loading for the home-page weather card.
 //
 // Privacy notes
 //  - The browser location is requested ONLY when the visitor presses "Use my location"
 //    (or when they already allowed it before and the browser reports "granted").
-//  - The position is rounded to 2 decimals (about 1 km) before it is sent to the weather API.
+//  - The position is rounded to 2 decimals (about 1 km) before it is sent to weather and geocoding APIs.
 //  - Only the choice ("gps" or a city id) is remembered in localStorage — never coordinates.
 
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -21,12 +22,13 @@ const remember = (value) => {
   } catch {}
 };
 
-export function useWeather() {
+export function useWeather(language = 'en') {
   const [selection, setSelection] = useState({ type: 'preset', id: DEFAULT_LOCATION_ID });
   const [ready, setReady] = useState(false); // true once the saved choice has been read
   const [state, setState] = useState({ status: 'loading', forecast: null, error: null });
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState(null); // 'denied' | 'unavailable' | null
+  const [locationName, setLocationName] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   // Ask the browser for the position. Resolves when finished (success or failure).
@@ -86,6 +88,23 @@ export function useWeather() {
   const lat = coords?.lat;
   const lon = coords?.lon;
 
+  // Resolve a readable city/locality for GPS coordinates. This is best effort;
+  // weather still works and the coordinate label remains available if lookup fails.
+  useEffect(() => {
+    if (selection.type !== 'gps' || lat === undefined || lon === undefined) {
+      setLocationName(null);
+      return;
+    }
+    const controller = new AbortController();
+    setLocationName(null);
+    fetchPlaceName({ lat, lon, language, signal: controller.signal })
+      .then(setLocationName)
+      .catch((err) => {
+        if (err?.name !== 'AbortError') setLocationName(null);
+      });
+    return () => controller.abort();
+  }, [selection.type, lat, lon, language]);
+
   // Load the forecast whenever the place changes (or "Try again" is pressed).
   useEffect(() => {
     if (!ready || lat === undefined || lon === undefined) return;
@@ -117,6 +136,7 @@ export function useWeather() {
     forecast: state.forecast,
     locating,
     geoError,
+    locationName,
     selectPreset,
     useMyLocation: requestPosition,
     retry,

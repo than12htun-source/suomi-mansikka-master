@@ -36,7 +36,7 @@ const T = {
   humidity: { fi: 'Ilmankosteus', en: 'Humidity' },
   today: { fi: 'Tänään', en: 'Today' },
   summary: { fi: 'Yhteenveto', en: 'Summary' },
-  cautionsTitle: { fi: 'Säähuomiot viljelijälle', en: 'Weather cautions for growers' },
+  cautionsTitle: { fi: 'Säähuomiot mansikkatilalle', en: 'Weather cautions for strawberry farms' },
   noCautions: {
     fi: 'Ei erityisiä säävaroituksia seuraavan kolmen päivän aikana.',
     en: 'No special weather cautions for the next 3 days.',
@@ -57,12 +57,12 @@ const ms = (v) => (v === null || v === undefined ? '–' : `${Math.round(v)} m/s
 
 export default function WeatherCard({ compact = false }) {
   const { tr, lang } = useLang();
-  const w = useWeather();
+  const w = useWeather(lang);
 
   const preset = w.selection.type === 'preset' ? getPresetLocation(w.selection.id) : null;
   const placeLabel = preset
     ? tr(preset.name)
-    : `${tr(T.yourLocation)} (${w.selection.lat?.toFixed(2)}, ${w.selection.lon?.toFixed(2)})`;
+    : `${tr(T.yourLocation)}${w.locationName ? ` — ${w.locationName}` : ''} (${w.selection.lat?.toFixed(2)}, ${w.selection.lon?.toFixed(2)})`;
 
   const forecast = w.forecast;
   const warnings = forecast ? getWeatherAdvice(forecast) : [];
