@@ -1,54 +1,73 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { STORAGE_KEYS } from '@/lib/config';
+import { createClient } from '@supabase/supabase-js';
 import { emailSchema } from '@/lib/schemas';
 
-// SIMPLE "LOGIN WITH EMAIL" (demo level)
-// The email is only remembered in this browser (localStorage). There is no password and
-// no server check, so this is NOT real security.
-//
-// To move to real authentication later (e.g. Auth.js magic link, Supabase, Firebase),
-// replace the bodies of login() and logout() below. The rest of the app only uses
-// useAuth() -> { user, ready, login, logout }, so nothing else has to change.
-
 const AuthContext = createContext(null);
+let supabase;
+
+function getSupabase() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  if (!supabase) supabase = createClient(url, key);
+  return supabase;
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [ready, setReady] = useState(false); // false until storage has been read
+  const [ready, setReady] = useState(false);
+  const [configured, setConfigured] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.user);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed?.email) setUser(parsed);
-      }
-    } catch {}
-    setReady(true);
+    const client = getSupabase();
+    setConfigured(Boolean(client));
+    if (!client) {
+      setReady(true);
+      return undefined;
+    }
+
+    let active = true;
+    client.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) console.error('Unable to restore Supabase session:', error.message);
+      setUser(data?.session?.user ?? null);
+      setReady(true);
+    });
+    const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setReady(true);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
-  // Returns { ok: true } or { ok: false, error: 'invalid-email' }
   const login = useCallback(async (email) => {
     const parsed = emailSchema.safeParse(email);
     if (!parsed.success) return { ok: false, error: 'invalid-email' };
-    const next = { email: parsed.data, loggedInAt: new Date().toISOString() };
-    setUser(next);
-    try {
-      localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(next));
-    } catch {}
+    const client = getSupabase();
+    if (!client) return { ok: false, error: 'not-configured' };
+
+    const { error } = await client.auth.signInWithOtp({
+      email: parsed.data,
+      options: { emailRedirectTo: window.location.origin },
+    });
+    if (error) return { ok: false, error: 'request-failed' };
     return { ok: true };
   }, []);
 
   const logout = useCallback(async () => {
-    setUser(null);
-    try {
-      localStorage.removeItem(STORAGE_KEYS.user);
-    } catch {}
+    const client = getSupabase();
+    if (!client) return { ok: false };
+    const { error } = await client.auth.signOut();
+    return { ok: !error };
   }, []);
 
-  const value = useMemo(() => ({ user, ready, login, logout }), [user, ready, login, logout]);
+  const value = useMemo(() => ({ user, ready, configured, login, logout }), [user, ready, configured, login, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

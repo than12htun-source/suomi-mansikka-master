@@ -1,0 +1,79 @@
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+$out = Join-Path (Get-Location) 'Suomi-Mansikka-Project-Overview.pptx'
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ('smm-ppt-' + [guid]::NewGuid().ToString('N'))
+$slidesDir = Join-Path $tmp 'ppt/slides'
+$relsDir = Join-Path $tmp 'ppt/_rels'
+New-Item -ItemType Directory -Force -Path $slidesDir,$relsDir,(Join-Path $tmp '_rels') | Out-Null
+
+function XmlEscape([string]$s) { [System.Security.SecurityElement]::Escape($s) }
+function TextShape([int]$id,[string]$name,[int]$x,[int]$y,[int]$w,[int]$h,[string]$text,[int]$size,[string]$color,[bool]$bold=$false) {
+  $weight = if ($bold) {' b="1"'} else {''}
+  $safe = XmlEscape $text
+  return ('<p:sp><p:nvSpPr><p:cNvPr id="{0}" name="{1}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="{2}" y="{3}"/><a:ext cx="{4}" cy="{5}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="l"><a:buNone/></a:pPr><a:r><a:rPr lang="en-US" sz="{6}"{7} dirty="0"><a:solidFill><a:srgbClr val="{8}"/></a:solidFill><a:latin typeface="Aptos"/></a:rPr><a:t>{9}</a:t></a:r><a:endParaRPr lang="en-US" sz="{6}"/></a:p></p:txBody></p:sp>' -f $id,$name,$x,$y,$w,$h,($size*100),$weight,$color,$safe)
+}
+function RectShape([int]$id,[int]$x,[int]$y,[int]$w,[int]$h,[string]$fill) {
+ return ('<p:sp><p:nvSpPr><p:cNvPr id="{0}" name="Card {0}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="{1}" y="{2}"/><a:ext cx="{3}" cy="{4}"/></a:xfrm><a:prstGeom prst="roundRect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="{5}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>' -f $id,$x,$y,$w,$h,$fill)
+}
+
+$slides = @(
+  @{ title='THE PROJECT IN ONE SLIDE'; sub='Suomi Mansikka Master | A bilingual growing guide for Finnish strawberry growers'; cards=@(@('WHO IT IS FOR','Strawberry growers who need practical guidance for everyday crop decisions.'),@('WHAT IT DOES','Brings together a seasonal calendar, 20 varieties, Finnish growing zones, soil and irrigation, tunnel systems, plant protection, weather and useful links.'),@('THE PROBLEM IT SOLVES','Growing advice is spread across many topics and sources. The app makes key information easier to find in one place.'),@('A RESPONSIBLE GUIDE','Water and weather advice are estimates. AI photo identification is preliminary and needs human confirmation.')) },
+  @{ title='TECHNOLOGIES'; sub='Each technology has a clear job in the app.'; cards=@(@('Next.js','Organizes pages and API endpoints. It connects the browser UI to server-side features.'),@('React','Builds the screens and interactive elements: calculator, language switch, and photo picker.'),@('Supabase','Provides email-link sign-in and database services. Database policies can restrict data access.'),@('Vercel','A hosting and deployment platform for Next.js. The repository does not confirm a live Vercel deployment.')) },
+  @{ title='ARCHITECTURE: THREE LAYERS'; sub='The browser calls Next.js endpoints; endpoints read data or request image analysis.'; cards=@(@('1  BROWSER  |  React UI','Displays guides and interactive tools. Calls Supabase Auth for email sign-in.'),@('2  SERVER  |  Next.js Route Handlers','GET /api/cultivars reads catalog data. POST /api/diagnose validates an image and calls an AI provider. No Server Actions are used for these flows.'),@('3  DATA  |  Supabase','Stores cultivar records and manages user identity. Findings and private photo storage policies are defined for a planned feature.'),@('REQUEST FLOW','Browser -> Next.js API route -> Supabase or AI provider -> response to browser')) },
+  @{ title='DATABASE & SECURITY'; sub='Store canonical records once, then enforce access at the data boundary.'; cards=@(@('cultivars','Text id is the primary key; name is unique. Catalog is publicly readable; writes are intended for trusted server access.'),@('findings  (planned UI)','UUID id is the primary key. user_id references auth.users, so each saved observation has an owner. The save/view workflow is not yet built.'),@('ROW LEVEL SECURITY','Policies restrict finding rows and private photos to their owner. Hiding a button is not protection: direct requests must also be checked by the server/database.'),@('CURRENT LIMIT','Login uses Supabase email links but sections are public. Photo diagnosis has no real authentication or durable rate limit yet.')) },
+  @{ title='FEATURES THAT HELP GROWERS'; sub='Three examples of turning reference material into useful actions.'; cards=@(@('BILINGUAL GROWING GUIDE','Finnish and English pages bring the calendar, variety and zone information, tunnel guides, and plant protection together.'),@('IRRIGATION CALCULATOR','Uses plant count, crop stage, and temperature to estimate daily water needs; helps growers plan, not replace expert advice.'),@('PEST & DISEASE SUPPORT','Browse reference symptoms or ask for a preliminary AI image match from the local catalog; encourages confirmation before treatment.'),@('WEATHER CARD','Uses location permission or a Finnish city choice to show weather context and general cautions.')) },
+  @{ title='TESTING: WHAT IS CHECKED'; sub='Different test levels catch different kinds of problems.'; cards=@(@('UNIT  |  Vitest - implemented','Checks isolated logic: water calculations, schemas, translations, weather rules, and content completeness.'),@('INTEGRATION  |  planned / partly manual','Checks parts working together, such as database constraints and Row Level Security using local Supabase. Migrations were manually checked; automated integration tests are planned.'),@('END TO END  |  Playwright planned','Would use a real browser to test full flows such as sign-in, navigation, language switching, and calculator use. No Playwright suite is currently present.'),@('SAFE TEST PLAN','Unit tests need no database. Database tests use local Supabase only; the seed script refuses non-local targets.')) },
+  @{ title='HOW I WORKED'; sub='A repeatable path from a grower need to a shipped feature.'; cards=@(@('BACKLOG','User stories, technical tasks, and research spikes organize the work; issue templates and a backlog script are in the repository.'),@('IMPLEMENT','Take an issue, build the feature on a branch, and keep the change focused.'),@('REVIEW','Open a pull request, review the code and acceptance criteria, then address feedback.'),@('DEPLOY','Deploy the approved Next.js change through Vercel. The repository does not verify which PRs, reviews, or deployments have happened.')) },
+  @{ title='AI TOOLS: USE AND CHECK'; sub='AI is used in the app for preliminary photo identification.'; cards=@(@('IN THE APP','The diagnosis endpoint can send a photo to Gemini or OpenAI and asks for a match from the known strawberry pest/disease catalog.'),@('GUARDRAILS','The endpoint checks image type, size and signature; accepts only catalog IDs; and limits the response. Users are told not to use AI alone to choose treatment.'),@('HOW I CHECK AI-GENERATED CODE','Name only the coding assistants actually used. Check suggestions against project code and documentation, then run relevant tests and review the result.'),@('LIMIT','The repository cannot show which assistant helped write code, so this slide leaves that as a presenter statement.')) },
+  @{ title='WHAT I LEARNED & NEXT'; sub='A useful project improves through verification and feedback.'; cards=@(@('HARDEST','Connecting browser interactions to sign-in, database and AI services while handling user data and API keys safely.'),@('DO DIFFERENTLY','Build automated browser and database tests earlier; get agronomic content reviewed before relying on its recommendations.'),@('LEARN NEXT','Playwright end-to-end testing, stronger API access controls and rate limits, and production deployment monitoring.'),@('KEEP IMPROVING','Check content with Finnish experts and gather feedback from growers.')) }
+)
+$slideRefs = ''
+for ($i=0; $i -lt $slides.Count; $i++) {
+  $s=$slides[$i]; $n=$i+1; $shapes=''
+  $shapes += RectShape 2 0 0 12192000 160020 '246B4A'
+  $shapes += TextShape 3 'Title' 685800 457200 10800000 620000 $s.title 28 '183B2D' $true
+  $shapes += TextShape 4 'Subtitle' 685800 1110000 10800000 650000 $s.sub 16 '52675B' $false
+  $count=$s.cards.Count
+  if ($count -eq 6) { $cols=2; $rows=3 } elseif ($count -eq 4) { $cols=2; $rows=2 } else { $cols=1; $rows=$count }
+  $gapX=250000; $gapY=170000; $left=685800; $top=2050000; $totalW=10800000; $totalH=4370000
+  $cw=[int](($totalW-(($cols-1)*$gapX))/$cols); $ch=[int](($totalH-(($rows-1)*$gapY))/$rows)
+  for($j=0;$j -lt $count;$j++) {
+    $col=$j%$cols; $row=[math]::Floor($j/$cols); $x=$left+$col*($cw+$gapX); $y=$top+$row*($ch+$gapY); $id=10+$j*3
+    $shapes += RectShape $id $x $y $cw $ch 'F0F5EF'
+    $shapes += TextShape ($id+1) "CardTitle$j" ($x+180000) ($y+100000) ($cw-360000) 440000 $s.cards[$j][0] 17 '246B4A' $true
+    $shapes += TextShape ($id+2) "CardText$j" ($x+180000) ($y+590000) ($cw-360000) ($ch-700000) $s.cards[$j][1] 13 '35453B' $false
+  }
+  $shapes += TextShape 90 'Footer' 685800 6500000 10800000 250000 'SUOMI MANSIKKA MASTER  |  PROJECT OVERVIEW' 9 '718078' $false
+  $xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>{0}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>' -f $shapes
+  [IO.File]::WriteAllText((Join-Path $slidesDir "slide$n.xml"),$xml,[Text.UTF8Encoding]::new($false))
+  $slideRefs += ('<p:sldId id="{0}" r:id="rId{1}"/>' -f (255+$n),($n+1))
+  [IO.File]::WriteAllText((Join-Path $relsDir "slide$n.xml.rels"),'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>',[Text.UTF8Encoding]::new($false))
+}
+
+$presentation='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>{0}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000" type="wide"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>' -f $slideRefs
+[IO.File]::WriteAllText((Join-Path $tmp 'ppt/presentation.xml'),$presentation,[Text.UTF8Encoding]::new($false))
+$slideRelationships = ($slides | ForEach-Object -Begin {$j=0} -Process {$j++; ('<Relationship Id="rId{0}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide{1}.xml"/>' -f ($j+1),$j)}) -join ''
+[IO.File]::WriteAllText((Join-Path $tmp 'ppt/_rels/presentation.xml.rels'),('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>'+ $slideRelationships +'</Relationships>'),[Text.UTF8Encoding]::new($false))
+
+$layout='<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1"><p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>'
+$master='<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMap accent1="246B4A" accent2="E8B04A" accent3="88A96B" accent4="C86E57" accent5="81928A" accent6="B5C59A" bg1="FFFFFF" bg2="F0F5EF" tx1="183B2D" tx2="52675B" hlink="0563C1" folHlink="954F72" dk1="000000" dk2="183B2D" lt1="FFFFFF" lt2="F0F5EF"/><p:sldLayoutIdLst><p:sldLayoutId id="1" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles></p:sldMaster>'
+New-Item -ItemType Directory -Force (Join-Path $tmp 'ppt/slideLayouts'),(Join-Path $tmp 'ppt/slideMasters'),(Join-Path $tmp 'ppt/slideMasters/_rels') | Out-Null
+[IO.File]::WriteAllText((Join-Path $tmp 'ppt/slideLayouts/slideLayout1.xml'),$layout,[Text.UTF8Encoding]::new($false))
+[IO.File]::WriteAllText((Join-Path $tmp 'ppt/slideMasters/slideMaster1.xml'),$master,[Text.UTF8Encoding]::new($false))
+[IO.File]::WriteAllText((Join-Path $tmp 'ppt/slideMasters/_rels/slideMaster1.xml.rels'),'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>',[Text.UTF8Encoding]::new($false))
+$types='<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>'
+for($n=1;$n -le $slides.Count;$n++){$types+="<Override PartName=""/ppt/slides/slide$n.xml"" ContentType=""application/vnd.openxmlformats-officedocument.presentationml.slide+xml""/>"}
+$types+='</Types>'
+[IO.File]::WriteAllText((Join-Path $tmp '[Content_Types].xml'),$types,[Text.UTF8Encoding]::new($false))
+[IO.File]::WriteAllText((Join-Path $tmp '_rels/.rels'),'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>',[Text.UTF8Encoding]::new($false))
+if(Test-Path $out){Remove-Item -LiteralPath $out -Force}
+$archive = [IO.Compression.ZipFile]::Open($out,[IO.Compression.ZipArchiveMode]::Create)
+Get-ChildItem -LiteralPath $tmp -Recurse -File | ForEach-Object {
+  $relative = $_.FullName.Substring($tmp.Length).TrimStart('\','/').Replace('\','/')
+  [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$_.FullName,$relative,[IO.Compression.CompressionLevel]::Optimal) | Out-Null
+}
+$archive.Dispose()
+Remove-Item -LiteralPath $tmp -Recurse -Force
+Write-Output $out

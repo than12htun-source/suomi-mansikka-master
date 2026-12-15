@@ -1,4 +1,4 @@
-# 🍓 Suomi Mansikka Master
+# Ã°Å¸Ââ€œ Suomi Mansikka Master
 
 Finnish strawberry-growing guide (Next.js App Router, Tailwind CSS v4, bilingual FI/EN).
 
@@ -6,7 +6,7 @@ Finnish strawberry-growing guide (Next.js App Router, Tailwind CSS v4, bilingual
 npm install
 npm run dev      # http://localhost:3000
 npm run build    # production build
-npm test         # unit tests (Vitest) — no database needed
+npm test         # unit tests (Vitest) Ã¢â‚¬â€ no database needed
 ```
 
 ## Pages
@@ -58,25 +58,22 @@ docs/                    test plan and architecture decision records (ADR)
 
 The home card and the navigation link appear automatically.
 
-**Add a variety / pest / calendar entry / link** — add one object to the matching file in `lib/data/`.
+**Add a variety / pest / calendar entry / link** Ã¢â‚¬â€ add one object to the matching file in `lib/data/`.
 For a new pest or disease also put a picture in `public/pathogens/` and point `img` to it
 (drawn illustrations are `.svg`; real photos can be `.jpg`).
 
-**Change texts** — each component has a `T = { … }` dictionary at the top with `{ fi, en }` pairs.
+**Change texts** Ã¢â‚¬â€ each component has a `T = { Ã¢â‚¬Â¦ }` dictionary at the top with `{ fi, en }` pairs.
 Navigation and card texts are in `lib/sections.js`. Use `const { tr } = useLang()` and `tr(T.something)`.
 
-**Add a language** — add it to `LANGUAGES` in `lib/config.js`, then add the new key
+**Add a language** Ã¢â‚¬â€ add it to `LANGUAGES` in `lib/config.js`, then add the new key
 (e.g. `sv`) to the `{ fi, en }` objects. Missing keys fall back to English.
 
-**Require login for all sections** — set `REQUIRE_LOGIN = true` in `lib/config.js`.
+**Require login for all sections** Ã¢â‚¬â€ set `REQUIRE_LOGIN = true` in `lib/config.js`.
 
-## About the email login
+## Sign-in
 
-`components/providers/AuthProvider.jsx` is a **demo login**: the email is only stored in the
-browser (localStorage), there is no password and no server check — it is not real security.
-The rest of the app only uses `useAuth()` → `{ user, ready, login, logout }`, so you can replace
-the bodies of `login()` / `logout()` with a real provider (Auth.js magic link, Supabase, Firebase …)
-without touching the pages.
+The home page supports Supabase email-link sign-in. Supabase sends a one-time sign-in link to the
+email address entered by the user.
 
 ## Weather card (main page)
 
@@ -99,6 +96,7 @@ without touching the pages.
 
 - `npm test` runs the unit tests in `tests/unit/` (water calculation, number formatting, translation helper,
   content-data integrity, Zod schemas, test-database guard and seed logic). `npm run test:watch` re-runs on every change.
+- `npm run test:e2e` builds the app with test-only Supabase settings, then runs the Playwright browser suite in Chromium. Install the browser once with `npx playwright install chromium`. The config starts a local Next.js server on port 3173 and stubs sign-in, photo diagnosis, and external weather calls.
 - The full test strategy is in [`docs/test-plan.md`](docs/test-plan.md); tool choices are in
   [`docs/adr/0001-test-tools.md`](docs/adr/0001-test-tools.md).
 - **Test database (Supabase local, needs Docker):** copy `.env.test.example` to `.env.test`, run `npx supabase start`,

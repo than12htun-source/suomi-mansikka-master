@@ -6,7 +6,7 @@ import { useAuth } from '../providers/AuthProvider';
 import { useLang } from '../providers/LanguageProvider';
 
 const T = {
-  title: { fi: 'Kirjaudu Gmaililla tai sähköpostilla', en: 'Log in with Gmail or email' },
+  title: { fi: 'Kirjaudu sähköpostilla', en: 'Log in with email' },
   label: { fi: 'Sähköpostiosoite', en: 'Email address' },
   button: { fi: 'Kirjaudu', en: 'Log in' },
   invalid: { fi: 'Anna kelvollinen sähköpostiosoite.', en: 'Please enter a valid email address.' },
@@ -20,19 +20,28 @@ const T = {
 };
 
 export default function LoginCard() {
-  const { user, ready, login, logout } = useAuth();
+  const { user, ready, configured, login, logout } = useAuth();
   const { tr } = useLang();
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    setBusy(true);
+    setError('');
     const res = await login(email);
+    setBusy(false);
     if (res.ok) {
       setEmail('');
-      setError('');
-    } else {
+      setSent(true);
+    } else if (res.error === 'invalid-email') {
       setError(tr(T.invalid));
+    } else {
+      setError(res.error === 'not-configured'
+        ? 'Supabase is not configured. Add its URL and publishable key to .env.local.'
+        : 'Could not send the sign-in link. Check your Supabase email settings and try again.');
     }
   };
 
@@ -40,6 +49,10 @@ export default function LoginCard() {
     <div className="bg-white/90 rounded-2xl p-6 border border-emerald-200 shadow-sm w-full max-w-md">
       {!ready ? (
         <div className="h-40" aria-hidden="true" />
+      ) : !configured ? (
+        <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-4">
+          Supabase authentication is not configured. Add <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> to <code>.env.local</code>.
+        </p>
       ) : user ? (
         <div className="text-center py-2">
           <CheckCircle2 size={36} className="mx-auto text-emerald-600 mb-2" />
@@ -82,11 +95,13 @@ export default function LoginCard() {
           )}
           <button
             type="submit"
+            disabled={busy}
             className="mt-4 w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-3 rounded-xl text-sm shadow-sm"
           >
-            {tr(T.button)}
+            {busy ? 'Sending…' : tr(T.button)}
           </button>
-          <p className="text-xs text-slate-500 mt-3 leading-relaxed">{tr(T.note)}</p>
+          {sent && <p role="status" className="text-sm text-emerald-800 mt-3">Check your email for a sign-in link.</p>}
+          <p className="text-xs text-slate-500 mt-3 leading-relaxed">Enter your email and Supabase will send you a one-time sign-in link.</p>
         </form>
       )}
     </div>
