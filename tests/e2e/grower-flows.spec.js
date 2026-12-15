@@ -105,6 +105,42 @@ test('loads cultivar cards from the cultivars API', async ({ page }) => {
   await expect(page.getByText('Loading varieties…')).toHaveCount(0);
 });
 
+test('opens a cultivar detail page and returns to the variety list', async ({ page }) => {
+  await page.route('**/api/cultivars', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([{ id: 'honeoye', name: 'Honeoye' }]),
+    })
+  );
+  await page.route('**/api/cultivars/honeoye', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: 'honeoye',
+        name: 'Honeoye',
+        origin: 'United States',
+        season: { en: 'Early season', fi: 'Aikainen satokausi' },
+        description: { en: 'An early-season strawberry variety.', fi: 'Varhainen mansikkalajike.' },
+      }),
+    })
+  );
+
+  await page.goto('/cultivars');
+  await page.getByRole('button', { name: /^EN/ }).click();
+  await page.getByRole('link', { name: 'Honeoye' }).click();
+
+  await expect(page).toHaveURL(/\/cultivars\/honeoye$/);
+  await expect(page.getByText('United States')).toBeVisible();
+  await expect(page.getByText('Early season')).toBeVisible();
+  await expect(page.getByText('An early-season strawberry variety.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Back to varieties' }).click();
+  await expect(page).toHaveURL(/\/cultivars$/);
+  await expect(page.getByRole('link', { name: 'Honeoye' })).toBeVisible();
+});
+
 test('shows an error when the cultivars API is unavailable', async ({ page }) => {
   await page.route('**/api/cultivars', (route) =>
     route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ error: 'unavailable' }) })
